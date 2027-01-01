@@ -34,13 +34,7 @@ function getUrlDetails(request) {
     return details.join('/');
   }
 
-  if (typeof details === 'string' && details) {
-    return details;
-  }
-
-  const requestUrl = new URL(request.url, 'http://localhost');
-  const match = requestUrl.pathname.match(/^(?:\/watch|\/api\/watch)\/(.+)$/);
-  return match?.[1] ?? '';
+  return typeof details === 'string' ? details : '';
 }
 
 function forwardRequestHeaders(request) {
