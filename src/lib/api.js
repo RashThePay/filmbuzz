@@ -1,5 +1,5 @@
-const BASE = 'https://api.themoviedb.org/3';
-const IMAGE_BASE = 'https://image.tmdb.org/t/p/';
+const BASE = '/api/tmdb';
+const IMAGE_BASE = '/api/tmdb-image';
 
 function credentials() {
   const storedToken = localStorage.getItem('filmbuzz_tmdb_token') || '';
@@ -11,8 +11,7 @@ function credentials() {
 }
 
 export function hasCredentials() {
-  const { token, key } = credentials();
-  return Boolean(token || key);
+  return true;
 }
 
 export function saveCredentials({ token, key }) {
@@ -28,18 +27,14 @@ export function clearCredentials() {
 }
 
 export async function tmdb(path, params = {}, signal) {
-  const { token, key } = credentials();
   const query = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {
     if (v !== undefined && v !== null && v !== '') query.set(k, String(v));
   });
-  if (!token && key && !query.has('api_key')) query.set('api_key', key);
   if (!query.has('language')) query.set('language', 'en-US');
   const queryString = query.toString();
   const url = `${BASE}${path}${queryString ? `?${queryString}` : ''}`;
-  const headers = { accept: 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(url, { headers, signal });
+  const response = await fetch(url, { headers: { accept: 'application/json' }, signal });
   if (!response.ok) {
     let detail = '';
     try { const payload = await response.json(); detail = payload.status_message || payload.message || ''; } catch { /* noop */ }
@@ -51,7 +46,7 @@ export async function tmdb(path, params = {}, signal) {
 }
 
 export function image(path, size = 'w500') {
-  return path ? `${IMAGE_BASE}${size}${path}` : '';
+  return path ? `${IMAGE_BASE}?size=${encodeURIComponent(size)}&path=${encodeURIComponent(path)}` : '';
 }
 
 export const backdrop = (path, size = 'w1280') => image(path, size);

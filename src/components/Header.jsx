@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Search, Clapperboard, Bookmark, SlidersHorizontal, Menu, X, Settings2, Sparkles } from 'lucide-react';
+import { Search, Clapperboard, Menu, X } from 'lucide-react';
 import { useApp } from '../AppContext';
 
 export default function Header() {
   const [query, setQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
-  const { watchlist, connected, setConnectOpen } = useApp();
+  const { watchlist } = useApp();
   const submit = (e) => { e.preventDefault(); if (query.trim()) { navigate(`/search?q=${encodeURIComponent(query.trim())}`); setQuery(''); setMobileOpen(false); } };
   return (
     <header className="site-header">
@@ -22,7 +22,6 @@ export default function Header() {
           <form className="header-search" onSubmit={submit}>
             <button type="button" className="header-search-icon" aria-label="Open search" onClick={() => navigate("/search")}><Search size={16} /></button><input aria-label="Search movies and shows" placeholder="Search titles, people..." value={query} onChange={(e) => setQuery(e.target.value)} /><kbd>↵</kbd>
           </form>
-          <button className="icon-button connect-button" title={connected ? 'TMDB settings' : 'Connect TMDB'} onClick={() => setConnectOpen(true)}><Settings2 size={18} /><span className="connect-dot" data-connected={connected ? 'true' : 'false'} /></button>
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu">{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </div>
