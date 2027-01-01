@@ -92,14 +92,16 @@ export default function Title() {
             {!seasonLoading[seasonNumber] && episodes.length === 0 && <p className="muted-copy episode-status">No episode details available.</p>}
             {episodes.map((episode) => (
               <a key={episode.id} href={`https://bingeapi.st/embed/tv/${id}/${seasonNumber}/${episode.episode_number}`} target="_blank" rel="noreferrer" className="episode-card">
-                <div className="episode-still">{episode.still_path ? <img src={image(episode.still_path, 'w300')} alt="" /> : <Play size={18} fill="currentColor" />}</div>
-                <div className="episode-content">
+                <div className="episode-still">{episode.still_path ? <img src={image(episode.still_path, 'w300')} alt="" /> : <div className="episode-still-fallback"><Play size={22} fill="currentColor" /></div>}
+                  <div className="episode-number">{String(episode.episode_number).padStart(2, '0')}</div>
+                  <span className="episode-hover-play"><Play size={17} fill="currentColor" /></span>
+                </div>
+                <div className="episode-overlay">
                   <div className="episode-heading"><span>EPISODE {episode.episode_number}</span>{episode.runtime && <small>{episode.runtime}m</small>}</div>
                   <strong>{episode.name || `Episode ${episode.episode_number}`}</strong>
                   {episode.overview && <p>{episode.overview}</p>}
-                  {episode.air_date && <small>{episode.air_date}</small>}
+                  <div className="episode-footer"><small>{episode.air_date || 'Air date unavailable'}</small><span>Watch episode <ChevronRight size={12}/></span></div>
                 </div>
-                <span className="episode-play"><Play size={13} fill="currentColor" /></span>
               </a>
             ))}
           </div>
