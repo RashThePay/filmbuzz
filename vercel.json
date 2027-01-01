@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/watch/:url_details*",
+      "destination": "/api/watch/:url_details*"
+    }
+  ]
+}
