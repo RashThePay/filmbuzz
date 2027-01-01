@@ -53,7 +53,7 @@ function forwardRequestHeaders(request) {
 
 export default async function handler(request, response) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.setHeader('Allow', 'GET, HEAD');
+    response.setHeader('Allow', 'GET, POST, HEAD');
     return response.status(405).send('Method Not Allowed');
   }
 
@@ -72,6 +72,7 @@ export default async function handler(request, response) {
   try {
     const upstream = await fetch(upstreamUrl, {
       method: request.method,
+      body: request.body,
       headers: forwardRequestHeaders(request),
       redirect: 'follow',
     });
