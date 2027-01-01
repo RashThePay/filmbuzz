@@ -26,7 +26,7 @@
 .episode-still{width:100%;height:100%;border-radius:0;background:#242b37;position:absolute;inset:0}
 .episode-still img{transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .3s}
 .episode-card:hover .episode-still img{transform:scale(1.065);filter:brightness(.55)}
-.episode-still-fallback{height:100%;display:grid;place-items:center;color:var(--lime);background:radial-gradient(circle at 50% 40%,rgba(216,252,82,.16),transparent 55%),#171c26}
+.episode-still-fallback{height:100%;width:100%;display:grid;place-items:center;color:var(--lime);background:radial-gradient(circle at 50% 40%,rgba(216,252,82,.16),transparent 55%),#171c26}
 .episode-number{position:absolute;top:11px;left:12px;padding:5px 8px;border:1px solid rgba(255,255,255,.16);border-radius:6px;background:rgba(9,11,16,.72);backdrop-filter:blur(8px);font-size:9px;font-weight:700;letter-spacing:.8px}
 .episode-hover-play{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:#111;opacity:0;transform:scale(.75);transition:.2s}
 .episode-card:hover .episode-hover-play{opacity:1;transform:scale(1)}
@@ -43,7 +43,7 @@
 @media (max-width:580px){.season-episodes{grid-template-columns:1fr}.episode-card{aspect-ratio:16/9}.episode-overlay{transform:translateY(0)}.episode-footer{opacity:1}.episode-hover-play{opacity:1;transform:none}}
 
 .season-episodes {
-    display: flex;
+    display: grid;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 15px;
