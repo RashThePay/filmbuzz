@@ -100,7 +100,6 @@ export default function Title() {
                       <div className="episode-heading"><span>EPISODE {episode.episode_number}</span>{episode.runtime && <small>{episode.runtime}m</small>}</div>
                       <strong>{episode.name || `Episode ${episode.episode_number}`}</strong>
                       <div className="episode-footer">
-                        {episode.overview && <p>{episode.overview}</p>}
                         <small>{episode.air_date || 'Air date unavailable'}</small><span>Watch episode <ChevronRight size={12} /></span></div>
                     </div>
                   </a>
