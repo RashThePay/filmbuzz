@@ -13,7 +13,7 @@ export default function PosterCard({ item, type, compact = false, showType = fal
     <Link to={`/title/${mediaType}/${item.id}`} className="poster-link">
       <div className="poster-art">
         {item.poster_path ? <img src={image(item.poster_path, 'w500')} alt={titleOf(item)} loading="lazy"/> : <div className="poster-fallback"><Play size={28}/><span>{titleOf(item)}</span></div>}
-        <div className="poster-hover"><span>View details <span>↗</span></span></div>
+        <div className="poster-hover"><span>View <span>↗</span></span></div>
         {item.vote_average > 0 && <span className="rating-badge"><Star size={11} fill="currentColor"/> {item.vote_average.toFixed(1)}</span>}
       </div>
       <div className="poster-meta"><h3>{titleOf(item)}</h3><div className="poster-sub"><span>{yearOf(item)}</span>{showType && <span className="type-pill">{mediaType === 'tv' ? 'TV' : 'FILM'}</span>}</div></div>
