@@ -32,8 +32,8 @@ export async function tmdb(path, params = {}, signal) {
     if (v !== undefined && v !== null && v !== '') query.set(k, String(v));
   });
   if (!query.has('language')) query.set('language', 'en-US');
-  const queryString = query.toString();
-  const url = `${BASE}${path}${queryString ? `?${queryString}` : ''}`;
+  query.set('path', path);
+  const url = `${BASE}?${query.toString()}`;
   const response = await fetch(url, { headers: { accept: 'application/json' }, signal });
   if (!response.ok) {
     let detail = '';

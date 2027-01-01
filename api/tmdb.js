@@ -13,17 +13,6 @@ const BLOCKED_REQUEST_HEADERS = new Set([
   'upgrade',
 ]);
 
-function getPath(request) {
-  const path = request.query?.path;
-  const parts = Array.isArray(path) ? path : typeof path === 'string' ? [path] : [];
-  const queryPath = parts.filter(Boolean).join('/');
-  if (queryPath) return queryPath;
-
-  const requestUrl = new URL(request.url, 'http://localhost');
-  const match = requestUrl.pathname.match(/^\/api\/tmdb\/(.+)$/);
-  return match?.[1] ?? '';
-}
-
 function getCredentials() {
   return {
     token: process.env.TMDB_ACCESS_TOKEN || process.env.VITE_TMDB_ACCESS_TOKEN || '',
@@ -37,7 +26,7 @@ export default async function handler(request, response) {
     return response.status(405).json({ status_message: 'Method Not Allowed' });
   }
 
-  const path = getPath(request);
+  const path = typeof request.query?.path === 'string' ? request.query.path : '';
   if (!path) {
     return response.status(400).json({ status_message: 'Missing TMDB API path' });
   }
@@ -49,7 +38,7 @@ export default async function handler(request, response) {
     });
   }
 
-  const upstreamUrl = new URL(`/${path}`, TMDB_ORIGIN);
+  const upstreamUrl = new URL(`/${path.replace(/^\/+/, '')}`, TMDB_ORIGIN);
   for (const [name, value] of Object.entries(request.query ?? {})) {
     if (name === 'path') continue;
     const values = Array.isArray(value) ? value : [value];
@@ -80,8 +69,7 @@ export default async function handler(request, response) {
     });
 
     response.status(upstream.status);
-    const contentType = upstream.headers.get('content-type') ?? '';
-    response.setHeader('content-type', contentType || 'application/json');
+    response.setHeader('content-type', upstream.headers.get('content-type') ?? 'application/json');
     response.setHeader('cache-control', 'public, s-maxage=300, stale-while-revalidate=86400');
 
     if (request.method === 'HEAD') {
