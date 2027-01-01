@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Bookmark, BookmarkCheck, CalendarDays, Clock3, Play, Star, ExternalLink, Users, Tv, Film, ChevronRight } from 'lucide-react';
-import { titleDetails, image, backdrop } from '../lib/api';
+import { titleDetails, seasonDetails, image, backdrop } from '../lib/api';
 import { formatRuntime, formatNumber, titleOf, yearOf } from '../lib/utils';
 import { useApp } from '../AppContext';
 import PosterCard from '../components/PosterCard';
@@ -14,9 +14,28 @@ export default function Title() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showAllCast, setShowAllCast] = useState(false);
+  const [seasonData, setSeasonData] = useState({});
+  const [seasonLoading, setSeasonLoading] = useState({});
   const { connected, watchlist, toggleWatchlist, setConnectOpen } = useApp();
   const load = () => { setLoading(true); setError(''); titleDetails(type, id).then(setData).catch((e) => setError(e.message)).finally(() => setLoading(false)); };
   useEffect(() => { if (connected) load(); else setLoading(false); }, [type, id, connected]);
+  useEffect(() => {
+    if (!connected || type !== 'tv' || !data?.seasons?.length) return;
+    const controller = new AbortController();
+    data.seasons.forEach((season) => {
+      const seasonNumber = season.season_number;
+      setSeasonLoading((current) => ({ ...current, [seasonNumber]: true }));
+      seasonDetails(type, id, seasonNumber, controller.signal)
+        .then((details) => setSeasonData((current) => ({ ...current, [seasonNumber]: details })))
+        .catch((error) => {
+          if (error.name !== 'AbortError') {
+            setSeasonData((current) => ({ ...current, [seasonNumber]: { episodes: [] } }));
+          }
+        })
+        .finally(() => setSeasonLoading((current) => ({ ...current, [seasonNumber]: false })));
+    });
+    return () => controller.abort();
+  }, [connected, type, id, data]);
   if (!connected) return <div className="page-shell connect-needed"><div className="empty-art"><Film size={30} /></div><p className="eyebrow">CONNECT TO EXPLORE</p><h1>This title is waiting.</h1><p>Connect TMDB to see the full details, cast, crew, and related titles.</p><button className="primary-button" onClick={() => setConnectOpen(true)}>Connect TMDB</button></div>;
   if (loading) return <Loading label="Rolling out the red carpet..." />;
   if (error) return <div className="page-shell"><ErrorState error={error} onRetry={load} /></div>;
@@ -56,11 +75,36 @@ export default function Title() {
       <h2>Seasons</h2>
       </div>
       <span className="subtle-count">{data.number_of_episodes || '—'} episodes</span></div>
-      <div className="season-list">{data.seasons.map((season) => <div className="season-row" key={season.id}><div className="season-thumb">{season.poster_path ? <img src={image(season.poster_path, 'w185')} alt="" /> : <Tv size={19} />}</div><div className="season-info"><strong>{season.name}</strong><span>{season.episode_count} episodes · {season.air_date?.slice(0, 4) || 'Release date unknown'}</span>{season.overview && <p>{season.overview}</p>}
-      <div id="episodes" className="season-episodes">{season.episode_count > 0 ? Array.from({ length: season.episode_count }).map((_, i) => 
-  <a key={i} href={`https://bingeapi.st/embed/tv/${id}/${season.season_number}/${i + 1}`} target="_blank" rel="noreferrer" className="episode-link">  
-        Episode {i + 1}</a>): <p className="muted-copy">No episodes available yet.</p>}</div>
-      </div><span className="season-rating">★ {season.vote_average?.toFixed(1) || '—'}</span></div>)}</div></section>}
+      <div className="season-list">{data.seasons.map((season) => {
+        const seasonNumber = season.season_number;
+        const episodes = seasonData[seasonNumber]?.episodes || [];
+        return <article className="season-card" key={season.id}>
+          <div className="season-card-header">
+            <div className="season-thumb">{season.poster_path ? <img src={image(season.poster_path, 'w185')} alt={season.name} /> : <Tv size={22} />}</div>
+            <div className="season-card-summary">
+              <div className="season-card-title"><h3>{season.name}</h3>{season.vote_average > 0 && <span className="season-rating"><Star size={12} fill="currentColor" /> {season.vote_average.toFixed(1)}</span>}</div>
+              <p>{season.episode_count} episode{season.episode_count === 1 ? '' : 's'} · {season.air_date?.slice(0, 4) || 'Release date unknown'}</p>
+              {season.overview && <span className="season-overview">{season.overview}</span>}
+            </div>
+          </div>
+          <div id={seasonNumber === data.seasons[0]?.season_number ? 'episodes' : undefined} className="season-episodes">
+            {seasonLoading[seasonNumber] && <p className="muted-copy episode-status">Loading episodes...</p>}
+            {!seasonLoading[seasonNumber] && episodes.length === 0 && <p className="muted-copy episode-status">No episode details available.</p>}
+            {episodes.map((episode) => (
+              <a key={episode.id} href={`https://bingeapi.st/embed/tv/${id}/${seasonNumber}/${episode.episode_number}`} target="_blank" rel="noreferrer" className="episode-card">
+                <div className="episode-still">{episode.still_path ? <img src={image(episode.still_path, 'w300')} alt="" /> : <Play size={18} fill="currentColor" />}</div>
+                <div className="episode-content">
+                  <div className="episode-heading"><span>EPISODE {episode.episode_number}</span>{episode.runtime && <small>{episode.runtime}m</small>}</div>
+                  <strong>{episode.name || `Episode ${episode.episode_number}`}</strong>
+                  {episode.overview && <p>{episode.overview}</p>}
+                  {episode.air_date && <small>{episode.air_date}</small>}
+                </div>
+                <span className="episode-play"><Play size={13} fill="currentColor" /></span>
+              </a>
+            ))}
+          </div>
+        </article>;
+      })}</div></section>}
       <section className="detail-section"><div className="detail-section-heading"><div><p className="eyebrow">KEEP EXPLORING</p><h2>You might also like</h2></div></div>{recommendations.length ? <div className="recommendation-grid">{recommendations.slice(0, 6).map((item) => <PosterCard key={item.id} item={item} type={type} />)}</div> : <p className="muted-copy">No recommendations available yet.</p>}</section>
     </div><aside className="title-sidebar"><div className="info-card"><p className="eyebrow">AT A GLANCE</p><div className="info-line"><span>Original language</span><strong>{(data.original_language || '—').toUpperCase()}</strong></div>{data.status && <div className="info-line"><span>Status</span><strong>{data.status}</strong></div>}{data.budget > 0 && <div className="info-line"><span>Budget</span><strong>${formatNumber(data.budget)}</strong></div>}{data.revenue > 0 && <div className="info-line"><span>Revenue</span><strong>${formatNumber(data.revenue)}</strong></div>}{data.production_countries?.length > 0 && <div className="info-line"><span>Production</span><strong>{data.production_countries.map((c) => c.iso_3166_1).join(', ')}</strong></div>}{networks.length > 0 && <div className="network-list"><span>Networks</span><div>{networks.map((n) => n.logo_path ? <img key={n.id} title={n.name} src={image(n.logo_path, 'w185')} alt={n.name} /> : <strong key={n.id}>{n.name}</strong>)}</div></div>}</div>
         {providers && <div className="info-card provider-card"><p className="eyebrow">WHERE TO WATCH</p><h3>Available in {countryCode}</h3>{['flatrate', 'free', 'ads', 'rent', 'buy'].map((kind) => providers[kind]?.length > 0 && <div className="watch-kind" key={kind}><span>{kind === 'flatrate' ? 'Stream' : kind === 'free' ? 'Free' : kind === 'ads' ? 'With ads' : kind === 'rent' ? 'Rent' : 'Buy'}</span><div>{providers[kind].slice(0, 5).map((p) => <img title={p.provider_name} key={p.provider_id} src={image(p.logo_path, 'w92')} alt={p.provider_name} />)}</div></div>)}{providers.link && <a href={providers.link} className="provider-link" target="_blank" rel="noreferrer">See availability <ExternalLink size={12} /></a>}<small>Streaming data powered by JustWatch.</small></div>}

@@ -68,6 +68,10 @@ export async function titleDetails(type, id, signal) {
   return { ...details, 'watch/providers': providers };
 }
 
+export async function seasonDetails(type, id, seasonNumber, signal) {
+  return tmdb(`/${type}/${id}/season/${seasonNumber}`, {}, signal);
+}
+
 export async function fetchMeta() {
   const [movieGenres, tvGenres, countries, languages, movieProviders, tvProviders, movieCerts, tvCerts] = await Promise.allSettled([
     tmdb('/genre/movie/list'), tmdb('/genre/tv/list'), tmdb('/configuration/countries'),
