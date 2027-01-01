@@ -52,7 +52,7 @@ function forwardRequestHeaders(request) {
 }
 
 export default async function handler(request, response) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
+  if (request.method !== 'GET' && request.method !== 'HEAD' && request.method !== 'POST') {
     response.setHeader('Allow', 'GET, POST, HEAD');
     return response.status(405).send('Method Not Allowed');
   }
