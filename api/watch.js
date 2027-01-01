@@ -51,6 +51,18 @@ function forwardRequestHeaders(request) {
   return headers;
 }
 
+function forwardRequestBody(request) {
+  if (request.method === 'GET' || request.method === 'HEAD' || request.body == null) {
+    return undefined;
+  }
+
+  if (typeof request.body === 'string' || Buffer.isBuffer(request.body)) {
+    return request.body;
+  }
+
+  return JSON.stringify(request.body);
+}
+
 export default async function handler(request, response) {
   if (request.method !== 'GET' && request.method !== 'HEAD' && request.method !== 'POST') {
     response.setHeader('Allow', 'GET, POST, HEAD');
@@ -72,7 +84,7 @@ export default async function handler(request, response) {
   try {
     const upstream = await fetch(upstreamUrl, {
       method: request.method,
-      body: request.body,
+      body: forwardRequestBody(request),
       headers: forwardRequestHeaders(request),
       redirect: 'follow',
     });
