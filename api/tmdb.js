@@ -1,4 +1,4 @@
-const TMDB_ORIGIN = 'https://api.themoviedb.org/3';
+const TMDB_ORIGIN = 'https://api.themoviedb.org';
 
 const BLOCKED_REQUEST_HEADERS = new Set([
   'connection',
@@ -38,7 +38,7 @@ export default async function handler(request, response) {
     });
   }
 
-  const upstreamUrl = new URL(`/${path.replace(/^\/+/, '')}`, TMDB_ORIGIN);
+  const upstreamUrl = new URL(`/3/${path.replace(/^\/+/, '')}`, TMDB_ORIGIN);
   for (const [name, value] of Object.entries(request.query ?? {})) {
     if (name === 'path') continue;
     const values = Array.isArray(value) ? value : [value];
