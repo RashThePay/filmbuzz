@@ -1,4 +1,4 @@
-const TMDB_IMAGE_ORIGIN = 'https://image.tmdb.org/t/p';
+const TMDB_IMAGE_ORIGIN = 'https://image.tmdb.org';
 
 const BLOCKED_HEADERS = new Set([
   'connection',
@@ -25,7 +25,7 @@ export default async function handler(request, response) {
     return response.status(400).send('Invalid TMDB image parameters');
   }
 
-  const upstreamUrl = new URL(`/${size}${imagePath}`, TMDB_IMAGE_ORIGIN);
+  const upstreamUrl = new URL(`/t/p/${size}${imagePath}`, TMDB_IMAGE_ORIGIN);
   const headers = new Headers();
   for (const [name, value] of Object.entries(request.headers ?? {})) {
     if (!BLOCKED_HEADERS.has(name.toLowerCase()) && value !== undefined) {

@@ -16,7 +16,12 @@ const BLOCKED_REQUEST_HEADERS = new Set([
 function getPath(request) {
   const path = request.query?.path;
   const parts = Array.isArray(path) ? path : typeof path === 'string' ? [path] : [];
-  return parts.filter(Boolean).join('/');
+  const queryPath = parts.filter(Boolean).join('/');
+  if (queryPath) return queryPath;
+
+  const requestUrl = new URL(request.url, 'http://localhost');
+  const match = requestUrl.pathname.match(/^\/api\/tmdb\/(.+)$/);
+  return match?.[1] ?? '';
 }
 
 function getCredentials() {
